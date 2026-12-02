@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Downloads itself the first time you run hand_capture.py
+*.task
+
+# Big data stays on your computer, not on GitHub
+python/data/videos/*
+!python/data/videos/.gitkeep
+hand_points.csv
+
+# C# / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+
+# Live file the programs write to while running
+shared/results.txt
