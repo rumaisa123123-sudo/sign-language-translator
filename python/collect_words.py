@@ -8,7 +8,7 @@ import numpy as np
 import hand_capture as hc
 from words_common import FRAMES, frame_features
 
-WORDS = ["hello", "how", "you", "nice", "meet" , "thank you"]
+WORDS = ["hello", "how", "you", "nice", "meet"]
 PREFIX = "yourname"          # each teammate changes this to their own name
 DATA_FOLDER = os.path.join(hc.SCRIPT_FOLDER, "data", "words")
 
