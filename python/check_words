@@ -1,0 +1,51 @@
+"""
+CHECK YOUR SAVED WORD DATA (nothing is deleted)
+===============================================
+Looks at every .npy file in data/words/. If a recording has almost no hand in it
+(for example your hand left the screen), it is MOVED to data/words_rejected/
+so it doesn't confuse the model. You can move it back any time.
+
+Run:  python check_words.py
+"""
+
+import glob
+import os
+import shutil
+
+import numpy as np
+
+SCRIPT_FOLDER = os.path.dirname(os.path.abspath(__file__))
+DATA_FOLDER = os.path.join(SCRIPT_FOLDER, "data", "words")
+REJECT_FOLDER = os.path.join(SCRIPT_FOLDER, "data", "words_rejected")
+MIN_HAND_FRAMES = 8   # same rule as collect_words.py
+
+
+def main():
+    files = glob.glob(os.path.join(DATA_FOLDER, "*", "*.npy"))
+    if not files:
+        print("No .npy files found in", DATA_FOLDER)
+        return
+    per_word, moved, wrong_shape = {}, 0, 0
+    for path in files:
+        word = os.path.basename(os.path.dirname(path)).strip().lower()
+        data = np.load(path)
+        if data.ndim != 2 or data.shape[1] != 132:
+            wrong_shape += 1
+            print("Strange shape", data.shape, "->", path)
+            continue
+        hand_frames = int(np.any(data != 0, axis=1).sum())
+        if hand_frames < MIN_HAND_FRAMES:
+            target = os.path.join(REJECT_FOLDER, word)
+            os.makedirs(target, exist_ok=True)
+            shutil.move(path, os.path.join(target, os.path.basename(path)))
+            moved += 1
+        else:
+            per_word[word] = per_word.get(word, 0) + 1
+    print("Good samples per word:", dict(sorted(per_word.items())))
+    print(f"Moved {moved} empty recording(s) to {REJECT_FOLDER}")
+    if wrong_shape:
+        print(f"{wrong_shape} file(s) have an unexpected shape - tell me about them.")
+
+
+if __name__ == "__main__":
+    main()
