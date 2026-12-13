@@ -1,9 +1,10 @@
 """
 MODULE 2 - LIVE DEMO: SHOW THE PREDICTED LETTER ON THE CAMERA
 =============================================================
-Run train_model.py first (it makes models/letter_model.joblib).
-Then:   python predict_live.py
+Run trainmodel.py first (it makes models/letter_model.joblib).
+Then:   python predict.py
 Show a letter sign to the camera. The program writes what it thinks you signed.
+Each accepted letter is also written to shared/results.txt for the C# program.
 Press ESC to quit.
 
 A letter is only printed when the model gives the same answer for several
@@ -22,11 +23,12 @@ import hand_capture as hc
 from trainmodel import MODEL_PATH, normalize_hand
 
 STABLE_FRAMES = 10   # same answer this many frames in a row = accepted
+RESULTS_FILE = os.path.join(hc.SCRIPT_FOLDER, "..", "shared", "results.txt")   # NEW
 
 
 def main():
     if not os.path.exists(MODEL_PATH):
-        print("No model found. Run train_model.py first.")
+        print("No model found. Run trainmodel.py first.")
         return
     model = joblib.load(MODEL_PATH)
 
@@ -46,6 +48,7 @@ def main():
     accepted = ""
     sentence = ""
 
+    open(RESULTS_FILE, "w").close()   # NEW: start with an empty file each run
     print("Running. Show a letter. ESC = quit.")
     while True:
         got_frame, frame = capture.read()
@@ -79,6 +82,8 @@ def main():
             accepted = guess
             sentence += guess
             print("Letter:", guess, "  Text so far:", sentence)
+            with open(RESULTS_FILE, "a") as f:     # NEW: send the letter to C#
+                f.write(str(guess).lower() + "\n")
 
         cv2.putText(frame, f"Guess: {guess if guess else '-'}", (10, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 255, 0), 3)

@@ -1,9 +1,8 @@
 // MODULE 1 (C# part): WORD PREDICTOR
-// Uses three DSA concepts: List, Recursion, Sorting.
+// Uses DSA concepts: List, Recursion, Sorting, Queue, Stack, Dictionary, Trie, DFS.
 //  - List<string>  : holds all the words and the suggestions
 //  - Recursion     : IsPrefix, FindMatches and MergeSort call themselves
 //  - Sorting       : MergeSort puts the suggestions in order
-// Later modules will replace the slow search with a Trie.
 
 using System;
 using System.Collections.Generic;
@@ -46,7 +45,6 @@ class Program
     }
 
     // ---------- 2. RECURSION #1: does the word start with the prefix? ----------
-    // Compare one letter, then call itself for the next letter.
     static bool IsPrefix(string prefix, string word, int position)
     {
         if (position == prefix.Length) return true;          // base case: all letters matched
@@ -72,7 +70,7 @@ class Program
         return string.CompareOrdinal(a, b) <= 0;
     }
 
-    static List<string> MergeSort(List<string> list)
+    internal static List<string> MergeSort(List<string> list)   // CHANGED: added "internal"
     {
         if (list.Count <= 1) return list;                    // base case
 
@@ -97,7 +95,7 @@ class Program
     }
 
     // ---------- Put it together ----------
-    static List<string> Suggest(List<string> words, string prefix)
+    internal static List<string> Suggest(List<string> words, string prefix)
     {
         List<string> matches = new List<string>();
         FindMatches(words, prefix.ToLower(), 0, matches);
@@ -106,9 +104,17 @@ class Program
 
     static void Main()
     {
-        Console.WriteLine("=== ASL Translator: Word Predictor (Module 1) ===");
+        Console.WriteLine("=== ASL Translator: Word Predictor ===");
         List<string> words = LoadWords();
         if (words.Count == 0) return;
+
+        // CHANGED: menu now has modes 4 and 5
+        Console.Write("1 = type letters, 2 = live from Python, 3 = phrases, 4 = Trie, 5 = speed test: ");
+        string? mode = Console.ReadLine()?.Trim();
+        if (mode == "2") { LiveMode.Run(words); return; }
+        if (mode == "3") { PhraseDemo.Run(); return; }
+        if (mode == "4") { TrieDemo.Run(words); return; }
+        if (mode == "5") { SpeedTest.Run(); return; }
 
         Console.WriteLine("Type the first letters of a word (like 'he'). Type 'q' to quit.\n");
         while (true)

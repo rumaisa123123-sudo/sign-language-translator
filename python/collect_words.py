@@ -13,14 +13,10 @@ import numpy as np
 import hand_capture as hc
 from words_common import FRAMES, frame_features
 
-<<<<<<< HEAD
-WORDS = ["hello", "how", "you", "nice", "meet"]
-=======
 WORDS = ["hello", "how", "you", "nice", "meet", "thank you", "yes", "no", "please", "my name"]
 WORDS = [w.strip().lower() for w in WORDS]   # no stray spaces or capitals in folder names
 MIN_HAND_FRAMES = 8                          # a recording with fewer hand frames is thrown away
->>>>>>> d5047e65b1a7f43eaa2dd3f91b12ebbdd92832d7
-PREFIX = "yourname"          # each teammate changes this to their own name
+PREFIX = "yourname"        # each teammate changes this to their own name
 DATA_FOLDER = os.path.join(hc.SCRIPT_FOLDER, "data", "words")
 
 
